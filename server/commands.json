@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1778959908461",
+    "name": "notepad",
+    "command": "notepad.exe",
+    "type": "cmd"
+  },
+  {
+    "id": "1778960469845",
+    "name": "Открыть Ютуб",
+    "command": "start https:\\\\youtube.com",
+    "type": "cmd"
+  }
+]

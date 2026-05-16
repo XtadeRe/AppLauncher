@@ -1,6 +1,6 @@
 {
   "appId": "com.appremote.app",
-  "appName": "AppRemote",
+  "appName": "App Remote",
   "webDir": "www",
   "server": {
     "cleartext": true,
