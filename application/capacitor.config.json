@@ -1,0 +1,9 @@
+{
+  "appId": "com.appremote.app",
+  "appName": "AppRemote",
+  "webDir": "www",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  }
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dota Remote</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        max-width: 90%;
+        width: 350px;
+      }
+      h1 {
+        margin: 0 0 10px 0;
+        color: #333;
+      }
+      .status {
+        padding: 12px;
+        border-radius: 10px;
+        margin: 20px 0;
+        font-size: 14px;
+        background: #f0f0f0;
+        color: #666;
+      }
+      .status.connected {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status.error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 16px;
+        border-radius: 50px;
+        cursor: pointer;
+        margin: 10px;
+        width: calc(100% - 20px);
+        transition: transform 0.2s;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      .ip-input {
+        width: calc(100% - 20px);
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 14px;
+        text-align: center;
+      }
+      .manual-mode {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+      }
+      .small {
+        font-size: 12px;
+        color: #999;
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎮 Dota Remote</h1>
+      <div id="status" class="status">⚠️ Введите IP сервера</div>
+
+      <button id="btnDota" disabled>🎮 Открыть Dota 2</button>
+      <button id="btnYouTube" disabled>📺 Открыть YouTube</button>
+
+      <div class="manual-mode">
+        <div class="small">Введите IP компьютера с сервером:</div>
+        <input
+          type="text"
+          id="manualIp"
+          class="ip-input"
+          placeholder="192.168.1.100"
+        />
+        <button id="connectBtn">🔌 Подключиться</button>
+      </div>
+    </div>
+
+    <script>
+      let serverUrl = localStorage.getItem("serverUrl");
+
+      function connectToServer(ip) {
+        if (!ip) return;
+        serverUrl = `http://${ip}:10000`;
+        localStorage.setItem("serverUrl", serverUrl);
+        document.getElementById("status").textContent = `✅ Подключено к ${ip}`;
+        document.getElementById("status").className = "status connected";
+        document.getElementById("btnDota").disabled = false;
+        document.getElementById("btnYouTube").disabled = false;
+      }
+
+      async function sendCommand(endpoint) {
+        if (!serverUrl) {
+          alert("Сначала подключитесь к серверу");
+          return;
+        }
+
+        try {
+          await fetch(`${serverUrl}${endpoint}`, {
+            method: "POST",
+            mode: "no-cors",
+          });
+          document.getElementById("status").textContent =
+            "✅ Команда отправлена!";
+          setTimeout(() => {
+            document.getElementById("status").textContent =
+              `✅ Подключено к серверу`;
+          }, 2000);
+        } catch (error) {
+          document.getElementById("status").textContent =
+            "❌ Ошибка соединения";
+          document.getElementById("status").className = "status error";
+        }
+      }
+
+      // Ручное подключение
+      document.getElementById("connectBtn").onclick = () => {
+        const ip = document.getElementById("manualIp").value.trim();
+        if (ip) {
+          connectToServer(ip);
+        } else {
+          alert("Введите IP адрес");
+        }
+      };
+
+      document.getElementById("btnDota").onclick = () =>
+        sendCommand("/open-dota");
+      document.getElementById("btnYouTube").onclick = () =>
+        sendCommand("/open-youtube");
+
+      // Проверяем сохранённый сервер при загрузке
+      if (serverUrl) {
+        const ip = serverUrl.match(/http:\/\/([0-9.]+):/)[1];
+        if (ip) {
+          connectToServer(ip);
+        }
+      }
+    </script>
+  </body>
+</html>
