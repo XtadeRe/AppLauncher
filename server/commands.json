@@ -10,5 +10,11 @@
     "name": "Открыть Ютуб",
     "command": "start https:\\\\youtube.com",
     "type": "cmd"
+  },
+  {
+    "id": "1778960469846",
+    "name": "Dota 2",
+    "command": "start steam://rungameid/570",
+    "type": "cmd"
   }
 ]
